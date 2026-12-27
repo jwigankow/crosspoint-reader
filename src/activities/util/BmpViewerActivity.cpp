@@ -42,7 +42,8 @@ RenderConfig fitImage(const ImageDimensions& dimensions, const GfxRenderer& rend
 bool overlaySleepMode() {
   const uint8_t mode = SETTINGS.sleepScreen;
   return mode == CrossPointSettings::SLEEP_SCREEN_MODE::TRANSPARENT_CUSTOM ||
-         mode == CrossPointSettings::SLEEP_SCREEN_MODE::COVER_TRANSPARENT;
+         mode == CrossPointSettings::SLEEP_SCREEN_MODE::COVER_TRANSPARENT ||
+         mode == CrossPointSettings::SLEEP_SCREEN_MODE::READER_TRANSPARENT_CUSTOM;
 }
 }  // namespace
 

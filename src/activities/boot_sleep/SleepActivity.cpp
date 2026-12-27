@@ -730,6 +730,12 @@ void releaseSdFontCachesForDecode(const GfxRenderer& renderer) {
   }
 }
 
+bool usesTransparentSleepPath(const uint8_t sleepScreen, const bool fromReader) {
+  return sleepScreen == CrossPointSettings::SLEEP_SCREEN_MODE::TRANSPARENT_CUSTOM ||
+         sleepScreen == CrossPointSettings::SLEEP_SCREEN_MODE::COVER_TRANSPARENT ||
+         (sleepScreen == CrossPointSettings::SLEEP_SCREEN_MODE::READER_TRANSPARENT_CUSTOM && fromReader);
+}
+
 }  // namespace
 
 void SleepActivity::onEnter() {
@@ -756,8 +762,7 @@ void SleepActivity::onEnter() {
   display.setInverted(false);
 
   const uint8_t sleepScreen = SETTINGS.sleepScreen;
-  if (sleepScreen == CrossPointSettings::SLEEP_SCREEN_MODE::TRANSPARENT_CUSTOM ||
-      sleepScreen == CrossPointSettings::SLEEP_SCREEN_MODE::COVER_TRANSPARENT) {
+  if (usesTransparentSleepPath(sleepScreen, APP_STATE.lastSleepFromReader)) {
     // Transparent mode retains the current framebuffer. Materialize any
     // output-level inversion first so the retained content keeps its visible
     // polarity after the display driver returns to normal.
@@ -796,6 +801,7 @@ void SleepActivity::onEnter() {
     case (CrossPointSettings::SLEEP_SCREEN_MODE::BLANK):
       return renderBlankSleepScreen();
     case (CrossPointSettings::SLEEP_SCREEN_MODE::CUSTOM):
+    case (CrossPointSettings::SLEEP_SCREEN_MODE::READER_TRANSPARENT_CUSTOM):
       return renderCustomSleepScreen();
     case (CrossPointSettings::SLEEP_SCREEN_MODE::COVER):
       return renderCoverSleepScreen();
@@ -1096,6 +1102,9 @@ void SleepActivity::renderTransparentCustomSleepScreen() const {
     const Bitmap& cover = *overlayCover;
     overlayCover = nullptr;
     if (cover.rewindToData() == BmpReaderError::Ok) return renderBitmapSleepScreen(cover);
+  }
+  if (SETTINGS.sleepScreen == CrossPointSettings::SLEEP_SCREEN_MODE::READER_TRANSPARENT_CUSTOM) {
+    return renderCustomSleepScreen();
   }
   renderDefaultSleepScreen();
 }
